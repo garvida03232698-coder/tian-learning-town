@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Tian Learning Town</title>
+<meta name="description" content="Read stories, ace quizzes, and grow your own learning town.">
+<meta name="theme-color" content="#79CCEA">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tian Learning Town">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,500;0,700;0,800;1,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFF8E9;
+    --paper-edge:#F0E1B8;
+    --sky:#79CCEA;
+    --sky-deep:#4CA7CC;
+    --grass:#5CAE57;
+    --grass-deep:#3F8A3F;
+    --ink:#2C3A55;
+    --ink-soft:#5A6B85;
+    --sun:#FFB627;
+    --sun-deep:#E89A0C;
+    --ember:#FF6B54;
+    --ember-deep:#E8503A;
+    --berry:#9B5DE5;
+    --berry-deep:#7C3FC9;
+    --leaf:#8BD17C;
+    --white:#FFFFFF;
+    --lock:#B9A98A;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Nunito',sans-serif;
+    background: linear-gradient(180deg, var(--sky) 0%, var(--sky) 35%, #EAF6E3 35%, var(--paper) 100%);
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+  }
+  h1,h2,h3,.display{ font-family:'Fredoka',sans-serif; }
+  #app{
+    width:100%;
+    max-width:480px;
+    min-height:100vh;
+    position:relative;
+    padding-bottom:28px;
+    overflow-x:hidden;
+  }
+
+  .sticker{
+    background:var(--white);
+    border-radius:22px;
+    border:3px solid var(--paper-edge);
+    box-shadow:5px 7px 0 rgba(44,58,85,0.14);
+  }
+  button{
+    font-family:'Fredoka',sans-serif;
+    cursor:pointer;
+    border:none;
+    outline:none;
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    font-size:16px;
+    font-weight:600;
+    color:var(--white);
+    padding:14px 22px;
+    border-radius:16px;
+    background:var(--ember);
+    box-shadow:0 5px 0 var(--ember-deep);
+    transition:transform .06s ease;
+    width:100%;
+  }
+  .btn:active{ transform:translateY(4px); box-shadow:0 1px 0 var(--ember-deep); }
+  .btn.secondary{ background:var(--sky-deep); box-shadow:0 5px 0 #357E9C; }
+  .btn.gold{ background:var(--sun); box-shadow:0 5px 0 var(--sun-deep); color:var(--ink); }
+  .btn.grass{ background:var(--grass); box-shadow:0 5px 0 var(--grass-deep); }
+  .btn:disabled{ background:#D8D3C4; box-shadow:0 5px 0 #B9B3A0; color:#8a8474; cursor:not-allowed; }
+  .btn-ghost{
+    background:transparent; color:var(--ink-soft); font-weight:700;
+    padding:10px; box-shadow:none; width:auto;
+  }
+
+  #topbar{
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 14px;
+  }
+  .pill{
+    display:flex; align-items:center; gap:6px;
+    background:rgba(255,255,255,0.9);
+    border-radius:999px; padding:6px 12px;
+    font-weight:800; font-size:14px;
+    box-shadow:2px 3px 0 rgba(44,58,85,0.12);
+  }
+  .avatar-btn{
+    width:42px;height:42px;border-radius:50%;
+    background:var(--berry);
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px; color:white; font-weight:700;
+    box-shadow:2px 3px 0 var(--berry-deep);
+  }
+  .topbar-stats{ display:flex; gap:6px; }
+  .topbar-right{ display:flex; gap:8px; align-items:center; }
+  .icon-btn{
+    width:40px;height:40px;border-radius:14px;
+    background:rgba(255,255,255,0.9);
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;
+    box-shadow:2px 3px 0 rgba(44,58,85,0.12);
+  }
+
+  #town-scene{ padding:6px 16px 0; }
+  .clouds{ position:relative; height:34px; }
+  .cloud{ position:absolute; font-size:26px; opacity:0.9; animation:drift 40s linear infinite; }
+  @keyframes drift{ from{ transform:translateX(-10px);} to{ transform:translateX(20px);} }
+  .greeting{ color:white; text-shadow:0 2px 4px rgba(0,0,0,0.15); margin:2px 0 10px; }
+  .greeting h2{ margin:0; font-size:22px; }
+  .greeting p{ margin:2px 0 0; font-weight:700; opacity:0.95; font-size:13px;}
+
+  .plots{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:14px;
+    background:linear-gradient(180deg, transparent, rgba(255,255,255,0.35));
+    border-radius:26px 26px 0 0;
+    padding:16px 12px 90px;
+  }
+  .plot{
+    aspect-ratio:1/1;
+    border-radius:20px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:4px;
+    position:relative;
+    border:3px solid rgba(255,255,255,0.6);
+    box-shadow:4px 5px 0 rgba(44,58,85,0.1);
+    background:#DFF1CE;
+    transition:transform .08s ease;
+  }
+  .plot:active{ transform:scale(0.96); }
+  .plot .emoji{ font-size:38px; }
+  .plot .name{ font-weight:800; font-size:13px; color:var(--ink); text-align:center; padding:0 4px; }
+  .plot .lvl-badge{
+    position:absolute; top:6px; right:6px;
+    background:var(--sun); color:var(--ink);
+    font-size:10px; font-weight:800;
+    padding:2px 7px; border-radius:999px;
+    box-shadow:1px 2px 0 var(--sun-deep);
+  }
+  .plot .timer-badge{
+    position:absolute; top:6px; left:6px;
+    background:var(--grass); color:white;
+    font-size:10px; font-weight:800;
+    padding:2px 7px; border-radius:999px;
+    box-shadow:1px 2px 0 var(--grass-deep);
+  }
+  .plot.locked{ background:#EDE7D6; }
+  .plot.locked .emoji{ filter:grayscale(1) opacity(0.5); }
+  .plot.locked .name{ color:var(--ink-soft); }
+  .plot .cost-tag{
+    font-size:11px; font-weight:800; color:var(--ink-soft);
+    background:white; padding:2px 8px; border-radius:999px;
+    margin-top:2px;
+  }
+  .flowers{ text-align:center; font-size:20px; letter-spacing:4px; padding:6px 0 2px; opacity:0.9; }
+
+  #bottomnav{
+    position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+    width:100%; max-width:480px;
+    display:flex; justify-content:space-around;
+    background:var(--white);
+    border-top:3px solid var(--paper-edge);
+    padding:10px 6px calc(10px + env(safe-area-inset-bottom));
+    z-index:30;
+  }
+  .navbtn{ background:none; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:11px; font-weight:800; color:var(--ink-soft); }
+  .navbtn.active{ color:var(--ember); }
+  .navbtn .ni{ font-size:22px; }
+
+  .screen{ padding:14px 16px 100px; animation:fadein .25s ease; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+  .screen-header{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .back-btn{ width:38px;height:38px;border-radius:12px; background:white; box-shadow:2px 3px 0 rgba(44,58,85,0.12); font-size:18px; }
+  .card{ padding:20px; margin-bottom:14px; }
+  .divider{ border:none; border-top:2px dashed var(--paper-edge); margin:14px 0; }
+  .stat-row{ display:flex; justify-content:space-between; align-items:center; margin:8px 0; font-weight:700; }
+  .stat-row .label{ color:var(--ink-soft); }
+  .stat-row .value{ font-size:18px; }
+  .tag-row{ display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+  .tag{ background:#FDF1D6; color:var(--sun-deep); font-weight:800; font-size:12px; padding:6px 12px; border-radius:999px; }
+  .reward-line{ display:flex; gap:14px; margin-top:6px; }
+  .reward-chip{ background:#F2FBEA; font-weight:800; padding:8px 14px; border-radius:14px; font-size:14px; }
+
+  .book-page{ min-height:280px; display:flex; flex-direction:column; justify-content:center; }
+  .book-page p{ font-size:19px; line-height:1.7; font-weight:600; color:var(--ink); }
+  .page-dots{ display:flex; justify-content:center; gap:6px; margin:10px 0 16px; }
+  .dot{ width:8px;height:8px;border-radius:50%; background:var(--paper-edge); }
+  .dot.active{ background:var(--ember); width:20px; border-radius:6px; }
+  .nav-row{ display:flex; gap:10px; }
+
+  .qcount{ font-weight:800; color:var(--ink-soft); font-size:13px; }
+  .qtext{ font-size:20px; font-weight:700; margin:8px 0 16px; }
+  .option{ display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:16px; border:3px solid var(--paper-edge); margin-bottom:10px; font-weight:700; background:white; }
+  .option .bullet{ width:20px;height:20px;border-radius:50%; border:3px solid var(--paper-edge); flex:none; }
+  .option.selected{ border-color:var(--sky-deep); background:#EAF7FC; }
+  .option.selected .bullet{ background:var(--sky-deep); border-color:var(--sky-deep); }
+  .option.correct{ border-color:var(--grass); background:#EEF9EA; }
+  .option.correct .bullet{ background:var(--grass); border-color:var(--grass); }
+  .option.wrong{ border-color:var(--ember); background:#FDEEEC; }
+  .option.wrong .bullet{ background:var(--ember); border-color:var(--ember); }
+  .feedback{ font-weight:800; margin:8px 0 16px; font-size:15px; }
+  .feedback.good{ color:var(--grass-deep); }
+  .feedback.bad{ color:var(--ember-deep); }
+
+  .reward-screen{ text-align:center; padding-top:30px; }
+  .reward-burst{ font-size:70px; animation:pop .5s ease; }
+  @keyframes pop{ 0%{transform:scale(0);} 70%{transform:scale(1.15);} 100%{transform:scale(1);} }
+  .reward-big{ font-size:26px; font-weight:800; margin:10px 0 4px; }
+  .reward-grid{ display:flex; justify-content:center; gap:16px; margin:20px 0; }
+  .reward-box{ background:var(--paper); border:3px solid var(--paper-edge); border-radius:18px; padding:16px 20px; font-weight:800; }
+  .reward-box .n{ font-size:22px; display:block; }
+
+  .benefit-list{ list-style:none; padding:0; margin:10px 0; }
+  .benefit-list li{ padding:6px 0; font-weight:700; }
+  .level-badge-row{ display:flex; align-items:center; justify-content:center; gap:14px; margin:10px 0 4px; }
+  .level-circle{ width:64px;height:64px;border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:22px; color:white; }
+  .arrow{ font-size:22px; color:var(--ink-soft); }
+
+  .mission{ display:flex; align-items:center; gap:12px; padding:14px; border-radius:16px; border:3px solid var(--paper-edge); margin-bottom:10px; }
+  .mission .m-emoji{ font-size:26px; }
+  .mission .m-text{ flex:1; font-weight:700; }
+  .mission .m-check{ font-size:20px; }
+  .mission.done{ background:#F2FBEA; border-color:var(--grass); }
+  .mission.done .m-text{ text-decoration:line-through; color:var(--ink-soft); }
+
+  .profile-head{ display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+  .profile-avatar{ width:66px;height:66px;border-radius:50%; background:var(--berry); display:flex;align-items:center;justify-content:center; font-size:28px; color:white; font-weight:800; box-shadow:3px 4px 0 var(--berry-deep); }
+  .stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .stat-box{ background:var(--paper); border:3px solid var(--paper-edge); border-radius:16px; padding:14px; text-align:center; }
+  .stat-box .n{ font-size:24px; font-weight:800; display:block; }
+  .stat-box .l{ font-size:12px; font-weight:700; color:var(--ink-soft); }
+
+  .modal-back{ position:fixed; inset:0; background:rgba(44,58,85,0.55); display:flex; align-items:center; justify-content:center; z-index:50; padding:20px; }
+  .modal-card{ max-width:340px; width:100%; text-align:center; padding:28px 22px; }
+  .streak-stars{ font-size:22px; letter-spacing:4px; margin:8px 0; }
+
+  .toast{
+    position:fixed; top:14px; left:50%; transform:translateX(-50%);
+    background:var(--ink); color:white; font-weight:800; font-size:13px;
+    padding:10px 18px; border-radius:999px; z-index:60; opacity:0; pointer-events:none;
+    transition:opacity .25s ease, top .25s ease;
+  }
+  .toast.show{ opacity:1; top:26px; }
+
+  /* playground shop */
+  .time-card{
+    display:flex; align-items:center; justify-content:space-between;
+    border:3px solid var(--paper-edge); border-radius:18px; padding:14px 16px; margin-bottom:12px;
+  }
+  .time-card .tc-left{ display:flex; align-items:center; gap:12px; }
+  .time-card .tc-emoji{ font-size:28px; }
+  .time-card .tc-title{ font-weight:800; font-size:15px; }
+  .time-card .tc-sub{ font-weight:700; color:var(--ink-soft); font-size:12px; }
+  .buy-btn{ width:auto; padding:10px 16px; font-size:14px; }
+  .active-timer{ text-align:center; padding:20px 0; }
+  .active-timer .clock{ font-size:44px; font-weight:800; color:var(--grass-deep); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ================= SUBJECT CONTENT ================= */
+
+const SUBJECTS = {
+  english: {
+    name:"English", icon:"📚", noun:"Lesson",
+    lessons:[
+      { title:"Alphabet",
+        pages:[
+          "The English alphabet has 26 letters.",
+          "It starts with A and ends with Z.",
+          "Some letters are vowels: A, E, I, O, U.",
+          "All the other letters are called consonants."
+        ],
+        quiz:[
+          {q:"How many letters are in the English alphabet?", options:["24","26","28"], correct:1},
+          {q:"Which of these is a vowel?", options:["B","E","T"], correct:1},
+          {q:"What do we call letters that are not vowels?", options:["Consonants","Nouns","Verbs"], correct:0}
+        ]},
+      { title:"Vowels and Consonants",
+        pages:[
+          "Vowels are the letters A, E, I, O, and U.",
+          "Consonants are all the other letters, like B, C, D, and F.",
+          "Every word needs at least one vowel sound.",
+          "The word 'CAT' has the consonants C and T, and the vowel A."
+        ],
+        quiz:[
+          {q:"How many vowels are there?", options:["3","5","7"], correct:1},
+          {q:"Which letter is a consonant?", options:["O","B","U"], correct:1},
+          {q:"What vowel is in the word 'CAT'?", options:["A","T","C"], correct:0}
+        ]},
+      { title:"Nouns",
+        pages:[
+          "A noun is a word that names a person, place, animal, or thing.",
+          "Examples: boy, school, dog, and book are all nouns.",
+          "There are two kinds of nouns: common nouns and proper nouns.",
+          "'Maria' is a proper noun, while 'girl' is a common noun."
+        ],
+        quiz:[
+          {q:"What is a noun?", options:["A word that names a person, place, or thing","A word that shows action","A word that describes color"], correct:0},
+          {q:"Which word is a noun?", options:["Run","Dog","Happy"], correct:1},
+          {q:"What kind of noun is 'Maria'?", options:["Common noun","Proper noun","Pronoun"], correct:1}
+        ]},
+      { title:"Pronouns",
+        pages:[
+          "A pronoun takes the place of a noun.",
+          "Examples of pronouns: he, she, it, they, and we.",
+          "Instead of saying 'Ana is happy,' we can say 'She is happy.'",
+          "We use pronouns so we don't repeat the same noun again and again."
+        ],
+        quiz:[
+          {q:"What does a pronoun do?", options:["Takes the place of a noun","Shows a color","Counts numbers"], correct:0},
+          {q:"Which word is a pronoun?", options:["She","Dog","Pretty"], correct:0},
+          {q:"Why do we use pronouns?", options:["To make sentences longer","To avoid repeating the same noun","To count things"], correct:1}
+        ]},
+      { title:"Verbs",
+        pages:[
+          "A verb is a word that shows action.",
+          "Examples: run, eat, jump, and sing are all verbs.",
+          "A verb answers the question 'What is happening?'",
+          "In the sentence 'Ben eats an apple,' the verb is 'eats.'"
+        ],
+        quiz:[
+          {q:"What does a verb show?", options:["Action","A place","A color"], correct:0},
+          {q:"Which word is a verb?", options:["Jump","Happy","Table"], correct:0},
+          {q:"What is the verb in 'Ben eats an apple'?", options:["Ben","Eats","Apple"], correct:1}
+        ]},
+      { title:"Adjectives",
+        pages:[
+          "An adjective describes a noun.",
+          "Examples: big, red, and happy are all adjectives.",
+          "In the sentence 'The flower is beautiful,' the adjective is 'beautiful.'",
+          "Adjectives help us imagine how something looks or feels."
+        ],
+        quiz:[
+          {q:"What does an adjective do?", options:["Describes a noun","Shows action","Replaces a noun"], correct:0},
+          {q:"Which word is an adjective?", options:["Run","Big","House"], correct:1},
+          {q:"What is the adjective in 'The flower is beautiful'?", options:["Flower","Beautiful","Is"], correct:1}
+        ]},
+      { title:"Sentence Types",
+        pages:[
+          "There are four types of sentences: statement, question, exclamation, and command.",
+          "A statement tells us something, like 'The sky is blue.'",
+          "A question asks something, like 'What time is it?'",
+          "An exclamation shows strong feeling, like 'What a great day!'"
+        ],
+        quiz:[
+          {q:"How many types of sentences are there?", options:["Two","Three","Four"], correct:2},
+          {q:"What type is 'What time is it?'", options:["Statement","Question","Command"], correct:1},
+          {q:"What type is 'What a great day!'", options:["Exclamation","Question","Statement"], correct:0}
+        ]},
+      { title:"Punctuation",
+        pages:[
+          "Punctuation marks help us read sentences correctly.",
+          "A period (.) ends a statement.",
+          "A question mark (?) ends a question.",
+          "An exclamation mark (!) shows strong feeling or excitement."
+        ],
+        quiz:[
+          {q:"What ends a statement?", options:["Period","Question mark","Comma"], correct:0},
+          {q:"What ends a question?", options:["Period","Question mark","Exclamation mark"], correct:1},
+          {q:"What shows strong feeling?", options:["Comma","Period","Exclamation mark"], correct:2}
+        ]},
+      { title:"Synonyms",
+        pages:[
+          "Synonyms are words that have almost the same meaning.",
+          "'Happy' and 'glad' are synonyms.",
+          "'Big' and 'large' are also synonyms.",
+          "Using synonyms helps make our writing more interesting."
+        ],
+        quiz:[
+          {q:"What is a synonym?", options:["A word with the same meaning","A word with the opposite meaning","A word that shows action"], correct:0},
+          {q:"Which is a synonym of 'happy'?", options:["Sad","Glad","Angry"], correct:1},
+          {q:"Which is a synonym of 'big'?", options:["Small","Large","Tiny"], correct:1}
+        ]},
+      { title:"Antonyms",
+        pages:[
+          "Antonyms are words that have opposite meanings.",
+          "'Hot' and 'cold' are antonyms.",
+          "'Up' and 'down' are also antonyms.",
+          "Learning antonyms helps us understand words better."
+        ],
+        quiz:[
+          {q:"What is an antonym?", options:["A word with the opposite meaning","A word with the same meaning","A naming word"], correct:0},
+          {q:"What is the antonym of 'hot'?", options:["Warm","Cold","Sunny"], correct:1},
+          {q:"What is the antonym of 'up'?", options:["Down","Left","High"], correct:0}
+        ]},
+      { title:"Reading Comprehension",
+        pages:[
+          "Reading comprehension means understanding what you read.",
+          "Good readers pay attention to the characters, setting, and events.",
+          "Asking yourself questions while reading helps you understand better.",
+          "Try to picture the story in your mind as you read."
+        ],
+        quiz:[
+          {q:"What does reading comprehension mean?", options:["Reading very fast","Understanding what you read","Counting the words"], correct:1},
+          {q:"What should good readers pay attention to?", options:["Characters and events","Only the title","The book's color"], correct:0},
+          {q:"What helps you understand a story better?", options:["Skipping pages","Asking yourself questions","Reading upside down"], correct:1}
+        ]},
+      { title:"Main Idea",
+        pages:[
+          "The main idea is what a story or paragraph is mostly about.",
+          "Small details in the story support the main idea.",
+          "To find the main idea, ask 'What is this mostly about?'",
+          "Finding the main idea helps us remember what we read."
+        ],
+        quiz:[
+          {q:"What is the main idea?", options:["What the story is mostly about","The last sentence only","The title only"], correct:0},
+          {q:"What supports the main idea?", options:["Small details","Nothing","The book cover"], correct:0},
+          {q:"What question helps find the main idea?", options:["What is this mostly about?","How many pages are there?","Who wrote this?"], correct:0}
+        ]}
+    ]
+  },
+  filipino: {
+    name:"Filipino", icon:"🇵🇭", noun:"Aralin",
+    lessons:[
+      { title:"Ang Alpabetong Filipino",
+        pages:[
+          "Ang alpabetong Filipino ay may 28 letra.",
+          "Nagsisimula ito sa letrang A at nagtatapos sa Z.",
+          "May limang patinig: A, E, I, O, U.",
+          "Ang ibang mga letra ay tinatawag na katinig."
+        ],
+        quiz:[
+          {q:"Ilang letra ang mayroon ang alpabetong Filipino?", options:["26","28","30"], correct:1},
+          {q:"Alin dito ang isang patinig?", options:["B","A","T"], correct:1},
+          {q:"Ano ang tawag sa mga letrang hindi patinig?", options:["Katinig","Pangngalan","Pandiwa"], correct:0}
+        ]},
+      { title:"Patinig at Katinig",
+        pages:[
+          "Ang patinig ay ang mga letrang A, E, I, O, U.",
+          "Ang katinig naman ay ang lahat ng ibang letra tulad ng B, K, D, at G.",
+          "Kailangan natin ang patinig at katinig upang makabuo ng mga salita.",
+          "Halimbawa, ang salitang 'BATA' ay may mga katinig na B at T, at patinig na A."
+        ],
+        quiz:[
+          {q:"Ilan ang patinig sa Filipino?", options:["3","5","7"], correct:1},
+          {q:"Alin ang katinig?", options:["O","K","U"], correct:1},
+          {q:"Anong mga letra ang bumubuo sa salitang 'BATA'?", options:["Patinig at katinig","Bilang lamang","Simbolo lamang"], correct:0}
+        ]},
+      { title:"Pantig",
+        pages:[
+          "Ang pantig ay bahagi ng salita na binibigkas nang sabay.",
+          "Ang salitang 'ba-ta' ay may dalawang pantig.",
+          "Ang salitang 'a-so' ay may dalawang pantig din.",
+          "Tinutulungan tayo ng pantig na magbasa nang tama at malinaw."
+        ],
+        quiz:[
+          {q:"Ilang pantig ang salitang 'ba-ta'?", options:["1","2","3"], correct:1},
+          {q:"Ano ang pantig?", options:["Bahagi ng salita","Uri ng hayop","Kulay"], correct:0},
+          {q:"Ilang pantig ang 'a-so'?", options:["1","2","4"], correct:1}
+        ]},
+      { title:"Pangngalan",
+        pages:[
+          "Ang pangngalan ay salitang tumutukoy sa tao, lugar, bagay, o hayop.",
+          "Halimbawa: bata, paaralan, aklat, at pusa ay mga pangngalan.",
+          "May dalawang uri ng pangngalan: pambalana at pantangi.",
+          "Ang 'Maria' ay pantanging pangngalan, samantalang 'bata' ay pambalana."
+        ],
+        quiz:[
+          {q:"Ano ang pangngalan?", options:["Salitang tumutukoy sa tao, lugar, o bagay","Kilos ng tao","Bilang ng bagay"], correct:0},
+          {q:"Alin sa mga ito ang pangngalan?", options:["Tumatakbo","Pusa","Maganda"], correct:1},
+          {q:"Anong uri ng pangngalan ang 'Maria'?", options:["Pambalana","Pantangi","Panghalip"], correct:1}
+        ]},
+      { title:"Panghalip",
+        pages:[
+          "Ang panghalip ay salitang humahalili sa pangngalan.",
+          "Halimbawa ng panghalip: siya, ako, ikaw, at sila.",
+          "Sa halip na sabihing 'Si Ana ay masipag,' maaari nating sabihing 'Siya ay masipag.'",
+          "Ginagamit natin ang panghalip para hindi paulit-ulit ang pangngalan."
+        ],
+        quiz:[
+          {q:"Ano ang ginagawa ng panghalip?", options:["Humahalili sa pangngalan","Nagbibilang ng bagay","Naglalarawan ng kulay"], correct:0},
+          {q:"Alin ang panghalip?", options:["Ako","Aso","Mabait"], correct:0},
+          {q:"Bakit tayo gumagamit ng panghalip?", options:["Para maging mahaba ang pangungusap","Para hindi paulit-ulit ang pangngalan","Para magbilang"], correct:1}
+        ]},
+      { title:"Pandiwa",
+        pages:[
+          "Ang pandiwa ay salitang nagsasaad ng kilos o galaw.",
+          "Halimbawa: kumain, tumakbo, at naglaro ay mga pandiwa.",
+          "Ang pandiwa ay sumasagot sa tanong na 'ano ang ginawa?'",
+          "Sa pangungusap na 'Kumain si Ben ng mansanas,' ang pandiwa ay 'kumain.'"
+        ],
+        quiz:[
+          {q:"Ano ang pandiwa?", options:["Salitang nagsasaad ng kilos","Pangalan ng tao","Bilang ng bagay"], correct:0},
+          {q:"Alin ang pandiwa?", options:["Tumakbo","Maganda","Bahay"], correct:0},
+          {q:"Anong pandiwa ang nasa 'Kumain si Ben ng mansanas'?", options:["Ben","Kumain","Mansanas"], correct:1}
+        ]},
+      { title:"Pang-uri",
+        pages:[
+          "Ang pang-uri ay salitang naglalarawan sa pangngalan o panghalip.",
+          "Halimbawa: maganda, malaki, at masaya ay mga pang-uri.",
+          "Sa pangungusap na 'Ang bulaklak ay maganda,' ang pang-uri ay 'maganda.'",
+          "Tinutulungan tayo ng pang-uri na malaman kung ano ang hitsura o katangian ng isang bagay."
+        ],
+        quiz:[
+          {q:"Ano ang ginagawa ng pang-uri?", options:["Naglalarawan sa pangngalan","Nagsasaad ng kilos","Humahalili sa pangngalan"], correct:0},
+          {q:"Alin ang pang-uri?", options:["Tumatakbo","Malaki","Bahay"], correct:1},
+          {q:"Anong pang-uri ang nasa 'Ang bulaklak ay maganda'?", options:["Bulaklak","Maganda","Ay"], correct:1}
+        ]},
+      { title:"Pang-abay",
+        pages:[
+          "Ang pang-abay ay salitang naglalarawan sa pandiwa.",
+          "Sinasabi nito kung paano, kailan, o saan naganap ang kilos.",
+          "Halimbawa: mabilis, kahapon, at doon ay mga pang-abay.",
+          "Sa pangungusap na 'Tumakbo siya nang mabilis,' ang pang-abay ay 'mabilis.'"
+        ],
+        quiz:[
+          {q:"Ano ang nilalarawan ng pang-abay?", options:["Ang pandiwa","Ang pangngalan","Ang bilang"], correct:0},
+          {q:"Alin ang pang-abay?", options:["Mabilis","Aso","Maganda"], correct:0},
+          {q:"Anong pang-abay ang nasa 'Tumakbo siya nang mabilis'?", options:["Tumakbo","Siya","Mabilis"], correct:2}
+        ]},
+      { title:"Uri ng Pangungusap",
+        pages:[
+          "May apat na uri ng pangungusap: pasalaysay, patanong, padamdam, at pautos.",
+          "Ang pasalaysay ay nagsasabi ng ideya, tulad ng 'Maganda ang panahon ngayon.'",
+          "Ang patanong ay naghihingi ng sagot, tulad ng 'Anong oras na?'",
+          "Ang padamdam ay nagpapahayag ng damdamin, tulad ng 'Ang saya-saya!'"
+        ],
+        quiz:[
+          {q:"Ilang uri ng pangungusap ang mayroon?", options:["Dalawa","Tatlo","Apat"], correct:2},
+          {q:"Anong uri ang 'Anong oras na?'", options:["Pasalaysay","Patanong","Padamdam"], correct:1},
+          {q:"Anong uri ang 'Ang saya-saya!'", options:["Padamdam","Pautos","Pasalaysay"], correct:0}
+        ]},
+      { title:"Pagbasa ng Maikling Kwento",
+        pages:[
+          "Kapag nagbabasa ng kwento, tandaan ang mga tauhan, tagpuan, at pangyayari.",
+          "Ang mga tauhan ay ang mga taong sangkot sa kwento.",
+          "Ang tagpuan ay kung saan at kailan naganap ang kwento.",
+          "Alamin din ang aral na natutunan mula sa kwento."
+        ],
+        quiz:[
+          {q:"Ano ang tauhan sa isang kwento?", options:["Ang mga taong sangkot","Ang lugar","Ang oras"], correct:0},
+          {q:"Ano ang tagpuan?", options:["Ang aral ng kwento","Kung saan at kailan naganap","Ang pangalan ng may-akda"], correct:1},
+          {q:"Bakit mahalagang hanapin ang aral ng kwento?", options:["Para matuto tayo","Para tumagal ang kwento","Wala itong dahilan"], correct:0}
+        ]},
+      { title:"Pabula",
+        pages:[
+          "Ang pabula ay isang maikling kwento na may aral, karaniwang tungkol sa mga hayop.",
+          "Ang mga hayop sa pabula ay maaaring makapagsalita at kumilos tulad ng tao.",
+          "Isang halimbawa ay ang kwento ng pagong at liyebre.",
+          "Sa dulo ng bawat pabula, may natututunan tayong aral."
+        ],
+        quiz:[
+          {q:"Ano ang pabula?", options:["Kwentong may aral, karaniwang tungkol sa hayop","Balita sa telebisyon","Awiting bayan"], correct:0},
+          {q:"Sino ang karaniwang tauhan sa pabula?", options:["Mga hayop","Mga bituin","Mga sasakyan"], correct:0},
+          {q:"Ano ang matatagpuan sa dulo ng pabula?", options:["Isang aral","Isang bugtong","Isang kanta"], correct:0}
+        ]},
+      { title:"Salawikain",
+        pages:[
+          "Ang salawikain ay maikling kasabihan na may aral o payo.",
+          "Halimbawa: 'Ang hindi marunong lumingon sa pinanggalingan ay hindi makararating sa paroroonan.'",
+          "Ipinapasa ang mga salawikain mula sa henerasyon patungo sa susunod na henerasyon.",
+          "Nagbibigay ito ng karunungan mula sa ating mga ninuno."
+        ],
+        quiz:[
+          {q:"Ano ang salawikain?", options:["Maikling kasabihang may aral","Pangalan ng lugar","Uri ng hayop"], correct:0},
+          {q:"Saan galing ang mga salawikain?", options:["Sa ating mga ninuno","Sa ibang bansa lamang","Walang pinanggalingan"], correct:0},
+          {q:"Ano ang layunin ng salawikain?", options:["Magbigay ng aral o payo","Magpatawa lamang","Magbilang ng numero"], correct:0}
+        ]}
+    ]
+  },
+  math: {
+    name:"Math", icon:"🏫", noun:"Lesson",
+    lessons:[
+      { title:"Counting Numbers",
+        pages:[
+          "Counting means saying numbers in order: 1, 2, 3, 4, 5...",
+          "We count objects to find out how many there are.",
+          "If you have 3 apples and count 2 more, you have 5 apples in total.",
+          "Counting helps us in everyday life, like counting money or toys."
+        ],
+        quiz:[
+          {q:"What comes after 4 when counting?", options:["3","5","6"], correct:1},
+          {q:"If you have 3 apples and get 2 more, how many do you have?", options:["4","5","6"], correct:1},
+          {q:"Why do we count?", options:["To find out how many there are","To draw pictures","To sing songs"], correct:0}
+        ]},
+      { title:"Number Recognition",
+        pages:[
+          "Number recognition means knowing what a number looks like and its name.",
+          "The number 7 looks different from the number 3.",
+          "Practicing helps us recognize numbers quickly.",
+          "Recognizing numbers helps us read house numbers, prices, and more."
+        ],
+        quiz:[
+          {q:"What does number recognition mean?", options:["Knowing what a number looks like","Singing a song","Drawing a picture"], correct:0},
+          {q:"Which number is this: 7?", options:["Seven","Three","Nine"], correct:0},
+          {q:"Why is number recognition useful?", options:["To read prices and house numbers","To swim faster","To cook food"], correct:0}
+        ]},
+      { title:"Place Value",
+        pages:[
+          "Place value tells us the value of a digit based on its position in a number.",
+          "In the number 45, the 4 is in the tens place and the 5 is in the ones place.",
+          "So 45 means 4 tens and 5 ones, or 40 + 5.",
+          "Understanding place value helps us read and write big numbers."
+        ],
+        quiz:[
+          {q:"In the number 45, what is the value of 4?", options:["4 ones","4 tens","4 hundreds"], correct:1},
+          {q:"What is 45 the same as?", options:["40 + 5","4 + 5","400 + 5"], correct:0},
+          {q:"In the number 78, what place is the 8 in?", options:["Tens place","Ones place","Hundreds place"], correct:1}
+        ]},
+      { title:"Addition",
+        pages:[
+          "Addition means putting numbers together to find the total.",
+          "If you have 6 marbles and get 3 more, you add: 6 + 3 = 9.",
+          "The plus sign (+) means we are adding.",
+          "Addition helps us find out 'how many in total.'"
+        ],
+        quiz:[
+          {q:"6 + 3 = ?", options:["8","9","10"], correct:1},
+          {q:"What sign means addition?", options:["+","-","x"], correct:0},
+          {q:"5 + 5 = ?", options:["9","10","11"], correct:1}
+        ]},
+      { title:"Subtraction",
+        pages:[
+          "Subtraction means taking away a number from another to find what's left.",
+          "If you have 10 candies and eat 4, you subtract: 10 - 4 = 6.",
+          "The minus sign (-) means we are subtracting.",
+          "Subtraction helps us find out 'how many are left.'"
+        ],
+        quiz:[
+          {q:"10 - 4 = ?", options:["5","6","7"], correct:1},
+          {q:"What sign means subtraction?", options:["+","-","="], correct:1},
+          {q:"9 - 3 = ?", options:["5","6","7"], correct:1}
+        ]},
+      { title:"Multiplication",
+        pages:[
+          "Multiplication means adding the same number many times, faster.",
+          "3 groups of 4 apples is the same as 4 + 4 + 4 = 12.",
+          "We write this as 3 x 4 = 12.",
+          "Multiplication is a fast way to add equal groups."
+        ],
+        quiz:[
+          {q:"3 x 4 = ?", options:["10","12","14"], correct:1},
+          {q:"What is multiplication?", options:["Adding the same number many times","Taking away numbers","Counting one by one"], correct:0},
+          {q:"2 x 5 = ?", options:["7","10","12"], correct:1}
+        ]},
+      { title:"Division",
+        pages:[
+          "Division means splitting a number into equal groups.",
+          "If you have 12 candies and share them equally among 3 friends, each gets 4 candies.",
+          "We write this as 12 ÷ 3 = 4.",
+          "Division helps us share things fairly."
+        ],
+        quiz:[
+          {q:"12 ÷ 3 = ?", options:["3","4","5"], correct:1},
+          {q:"What does division help us do?", options:["Share things fairly","Add numbers","Draw shapes"], correct:0},
+          {q:"10 ÷ 2 = ?", options:["4","5","6"], correct:1}
+        ]},
+      { title:"Money",
+        pages:[
+          "We use money to buy things we need or want.",
+          "Coins and bills come in different values, like 1 peso, 5 pesos, and 20 pesos.",
+          "If you have a 20-peso bill and buy something for 8 pesos, you get 12 pesos back.",
+          "Learning about money helps us shop and save wisely."
+        ],
+        quiz:[
+          {q:"If you have 20 pesos and spend 8, how much is left?", options:["10","12","14"], correct:1},
+          {q:"What do we use money for?", options:["To buy things","To eat","To sleep"], correct:0},
+          {q:"Which is worth more?", options:["1 peso","20 pesos","5 pesos"], correct:1}
+        ]},
+      { title:"Time",
+        pages:[
+          "A clock has an hour hand and a minute hand.",
+          "The short hand shows the hour, and the long hand shows the minutes.",
+          "There are 60 minutes in one hour.",
+          "Knowing how to read time helps us know when to eat, sleep, or go to school."
+        ],
+        quiz:[
+          {q:"How many minutes are in one hour?", options:["30","60","100"], correct:1},
+          {q:"Which hand on a clock shows the hour?", options:["The short hand","The long hand","Neither"], correct:0},
+          {q:"Why is telling time useful?", options:["To know when to do things","To draw pictures","To count animals"], correct:0}
+        ]},
+      { title:"Measurement",
+        pages:[
+          "We measure length to find out how long or tall something is.",
+          "We can use rulers, tape measures, or even our own steps to measure.",
+          "Common units of length are centimeters and meters.",
+          "A pencil might be about 15 centimeters long."
+        ],
+        quiz:[
+          {q:"What do we use to measure length?", options:["A ruler","A clock","A spoon"], correct:0},
+          {q:"Which is a unit of length?", options:["Centimeter","Hour","Peso"], correct:0},
+          {q:"What does measuring length tell us?", options:["How long or tall something is","How heavy something is","How loud something is"], correct:0}
+        ]},
+      { title:"Shapes",
+        pages:[
+          "Shapes are all around us — circles, squares, triangles, and rectangles.",
+          "A circle is perfectly round with no corners.",
+          "A triangle has 3 sides and 3 corners.",
+          "A square has 4 equal sides and 4 corners."
+        ],
+        quiz:[
+          {q:"How many sides does a triangle have?", options:["2","3","4"], correct:1},
+          {q:"Which shape has no corners?", options:["Square","Circle","Triangle"], correct:1},
+          {q:"How many equal sides does a square have?", options:["3","4","5"], correct:1}
+        ]},
+      { title:"Patterns",
+        pages:[
+          "A pattern is something that repeats in a predictable way.",
+          "Look at this pattern: red, blue, red, blue... what comes next? Red!",
+          "Patterns can be made of colors, shapes, numbers, or sounds.",
+          "Finding patterns helps us predict what comes next."
+        ],
+        quiz:[
+          {q:"What comes next: red, blue, red, blue, ___?", options:["Red","Green","Yellow"], correct:0},
+          {q:"What is a pattern?", options:["Something that repeats in a predictable way","A random mess","A type of shape only"], correct:0},
+          {q:"Patterns can be made of what?", options:["Colors, shapes, and numbers","Only letters","Only animals"], correct:0}
+        ]}
+    ]
+  },
+  science: {
+    name:"Science", icon:"🧪", noun:"Lesson",
+    lessons:[
+      { title:"Living Things",
+        pages:[
+          "Living things grow, breathe, move, and need food to survive.",
+          "People, animals, and plants are all living things.",
+          "Living things can also reproduce, meaning they can make more of their own kind.",
+          "Rocks and toys are not living things because they don't grow or breathe."
+        ],
+        quiz:[
+          {q:"What do living things need to survive?", options:["Food","Money","Toys"], correct:0},
+          {q:"Which of these is a living thing?", options:["Rock","Plant","Chair"], correct:1},
+          {q:"What can living things do that nonliving things cannot?", options:["Grow and breathe","Stay still","Look pretty"], correct:0}
+        ]},
+      { title:"Nonliving Things",
+        pages:[
+          "Nonliving things do not grow, breathe, or need food.",
+          "Examples of nonliving things are rocks, chairs, and toys.",
+          "Nonliving things can still be useful to living things, like a chair we sit on.",
+          "The sun and water are nonliving, but they help living things survive."
+        ],
+        quiz:[
+          {q:"Which of these is nonliving?", options:["Dog","Rock","Tree"], correct:1},
+          {q:"Do nonliving things need food?", options:["Yes","No"], correct:1},
+          {q:"Can nonliving things help living things?", options:["Yes, like water helping plants","No, never","Only sometimes"], correct:0}
+        ]},
+      { title:"Plants",
+        pages:[
+          "Plants are living things that make their own food using sunlight.",
+          "Most plants have roots, a stem, leaves, and sometimes flowers.",
+          "Roots absorb water from the soil.",
+          "Leaves use sunlight to help the plant make food."
+        ],
+        quiz:[
+          {q:"How do plants make their food?", options:["Using sunlight","Eating meat","Drinking soda"], correct:0},
+          {q:"What do roots do?", options:["Absorb water from soil","Make sounds","Fly in the air"], correct:0},
+          {q:"What part of the plant uses sunlight to make food?", options:["Roots","Leaves","Flowers only"], correct:1}
+        ]},
+      { title:"Animals",
+        pages:[
+          "Animals are living things that can move on their own and need to eat food.",
+          "Some animals live on land, some live in water, and some can do both.",
+          "Animals can be grouped by what they eat: herbivores eat plants, carnivores eat meat.",
+          "Omnivores eat both plants and meat."
+        ],
+        quiz:[
+          {q:"What do herbivores eat?", options:["Plants","Meat","Rocks"], correct:0},
+          {q:"What do carnivores eat?", options:["Plants","Meat","Nothing"], correct:1},
+          {q:"What do omnivores eat?", options:["Only plants","Only meat","Both plants and meat"], correct:2}
+        ]},
+      { title:"Human Body",
+        pages:[
+          "Our body has many parts that work together to keep us healthy.",
+          "The heart pumps blood all over our body.",
+          "The lungs help us breathe air in and out.",
+          "The brain controls how our whole body thinks and moves."
+        ],
+        quiz:[
+          {q:"What does the heart do?", options:["Pumps blood","Helps us see","Helps us hear"], correct:0},
+          {q:"What do the lungs help us do?", options:["Breathe","Walk","Taste food"], correct:0},
+          {q:"What controls how our body thinks and moves?", options:["The brain","The stomach","The skin"], correct:0}
+        ]},
+      { title:"Five Senses",
+        pages:[
+          "We have five senses: sight, hearing, smell, taste, and touch.",
+          "We see with our eyes and hear with our ears.",
+          "We smell with our nose and taste with our tongue.",
+          "We feel things with our skin, like softness or heat."
+        ],
+        quiz:[
+          {q:"How many senses do we have?", options:["Three","Five","Seven"], correct:1},
+          {q:"What do we use to see?", options:["Eyes","Ears","Nose"], correct:0},
+          {q:"What do we use to taste food?", options:["Tongue","Skin","Eyes"], correct:0}
+        ]},
+      { title:"Healthy Habits",
+        pages:[
+          "Healthy habits help keep our body strong and free from sickness.",
+          "Washing our hands before eating helps stop germs from spreading.",
+          "Eating fruits and vegetables gives our body important vitamins.",
+          "Getting enough sleep helps our body and brain rest and grow."
+        ],
+        quiz:[
+          {q:"Why do we wash our hands?", options:["To stop germs from spreading","To make noise","To get wet"], correct:0},
+          {q:"What do fruits and vegetables give our body?", options:["Vitamins","Sugar only","Nothing"], correct:0},
+          {q:"Why is sleep important?", options:["It helps our body and brain rest and grow","It makes us hungry","It has no benefit"], correct:0}
+        ]},
+      { title:"Weather",
+        pages:[
+          "Weather describes what the sky and air are like outside, like sunny, rainy, or windy.",
+          "Weather can change from day to day.",
+          "We can prepare for weather by wearing the right clothes or bringing an umbrella.",
+          "Scientists who study weather are called meteorologists."
+        ],
+        quiz:[
+          {q:"What is weather?", options:["What the sky and air are like outside","A type of animal","A math problem"], correct:0},
+          {q:"What might you bring if it's rainy?", options:["An umbrella","A kite","Sunglasses only"], correct:0},
+          {q:"What do we call scientists who study weather?", options:["Meteorologists","Historians","Artists"], correct:0}
+        ]},
+      { title:"Water Cycle",
+        pages:[
+          "The sun heats water in oceans and rivers, turning it into vapor. This is evaporation.",
+          "The vapor rises and cools into clouds. This is condensation.",
+          "When clouds get heavy, water falls as rain. This is precipitation.",
+          "Then the water flows back to rivers and oceans, and the cycle repeats."
+        ],
+        quiz:[
+          {q:"What happens during evaporation?", options:["Water turns into vapor","Water freezes","Water disappears forever"], correct:0},
+          {q:"What forms when vapor cools in the sky?", options:["Clouds","Rocks","Rainbows"], correct:0},
+          {q:"What is it called when water falls as rain?", options:["Precipitation","Evaporation","Pollution"], correct:0}
+        ]},
+      { title:"Day and Night",
+        pages:[
+          "Day and night happen because the Earth spins around, or rotates.",
+          "When our part of the Earth faces the sun, it is daytime.",
+          "When our part of the Earth faces away from the sun, it is nighttime.",
+          "One full rotation of the Earth takes about 24 hours."
+        ],
+        quiz:[
+          {q:"Why do we have day and night?", options:["The Earth rotates","The sun moves around us","The moon controls it"], correct:0},
+          {q:"When is it daytime?", options:["When our side faces the sun","When our side faces away from the sun","Never"], correct:0},
+          {q:"How long does one full rotation of the Earth take?", options:["24 hours","1 hour","1 week"], correct:0}
+        ]},
+      { title:"States of Matter",
+        pages:[
+          "Matter can exist in three main states: solid, liquid, and gas.",
+          "A solid, like ice, has a fixed shape.",
+          "A liquid, like water, takes the shape of its container.",
+          "A gas, like steam, spreads out to fill the space around it."
+        ],
+        quiz:[
+          {q:"What are the three main states of matter?", options:["Solid, liquid, gas","Hot, cold, warm","Big, small, medium"], correct:0},
+          {q:"Which state has a fixed shape?", options:["Solid","Liquid","Gas"], correct:0},
+          {q:"What state is steam?", options:["Solid","Liquid","Gas"], correct:2}
+        ]},
+      { title:"Simple Machines",
+        pages:[
+          "Simple machines help us do work more easily.",
+          "A lever helps us lift heavy things, like a seesaw.",
+          "A wheel and axle help things move smoothly, like a bicycle wheel.",
+          "An inclined plane, like a ramp, helps us move things up without lifting."
+        ],
+        quiz:[
+          {q:"What does a lever help us do?", options:["Lift heavy things","Make noise","Cook food"], correct:0},
+          {q:"What is an example of a wheel and axle?", options:["A bicycle wheel","A spoon","A blanket"], correct:0},
+          {q:"What is a ramp an example of?", options:["An inclined plane","A lever","A pulley"], correct:0}
+        ]}
+    ]
+  },
+  makabansa: {
+    name:"Makabansa", icon:"🏛", noun:"Aralin",
+    lessons:[
+      { title:"Ako at ang Aking Pamilya",
+        pages:[
+          "Ang pamilya ay binubuo ng mga taong nagmamahalan at nagtutulungan.",
+          "Kasama sa pamilya ang ama, ina, at mga kapatid.",
+          "Bawat miyembro ng pamilya ay may tungkulin, tulad ng pagtulong sa gawaing-bahay.",
+          "Mahalagang igalang at mahalin natin ang ating pamilya."
+        ],
+        quiz:[
+          {q:"Sino-sino ang karaniwang kasapi ng pamilya?", options:["Ama, ina, kapatid","Guro lamang","Kapitbahay lamang"], correct:0},
+          {q:"Ano ang dapat gawin sa pamilya?", options:["Igalang at mahalin","Iwasan","Kalimutan"], correct:0},
+          {q:"Bakit may tungkulin ang bawat miyembro ng pamilya?", options:["Para makatulong sa isa't isa","Para magkagulo","Walang dahilan"], correct:0}
+        ]},
+      { title:"Tungkulin sa Tahanan",
+        pages:[
+          "May tungkulin ang bawat kasapi ng pamilya sa tahanan.",
+          "Halimbawa, tumutulong tayo sa paglilinis at pag-aayos ng gamit.",
+          "Ang pagsunod sa mga magulang ay isa ring tungkulin ng anak.",
+          "Kapag nagtutulungan ang pamilya, magiging maayos ang tahanan."
+        ],
+        quiz:[
+          {q:"Ano ang halimbawa ng tungkulin sa tahanan?", options:["Paglilinis","Paglalaro buong araw","Pagtulog buong araw"], correct:0},
+          {q:"Ano ang dapat gawin ng anak sa magulang?", options:["Sumunod","Balewalain","Iwasan"], correct:0},
+          {q:"Ano ang mangyayari kapag nagtutulungan ang pamilya?", options:["Magiging maayos ang tahanan","Magkakagulo","Wala"], correct:0}
+        ]},
+      { title:"Paaralan",
+        pages:[
+          "Ang paaralan ay lugar kung saan tayo natututo.",
+          "Dito tayo tinuturuan ng ating mga guro.",
+          "Dapat igalang natin ang ating mga guro at kaklase.",
+          "Mahalagang dumalo tayo sa paaralan araw-araw upang matuto."
+        ],
+        quiz:[
+          {q:"Bakit tayo pumupunta sa paaralan?", options:["Para matuto","Para maglaro lang","Para matulog"], correct:0},
+          {q:"Sino ang nagtuturo sa atin sa paaralan?", options:["Mga guro","Mga kapitbahay","Walang nagtuturo"], correct:0},
+          {q:"Ano ang dapat nating gawin sa ating mga guro?", options:["Igalang sila","Balewalain sila","Takutan sila"], correct:0}
+        ]},
+      { title:"Komunidad",
+        pages:[
+          "Ang komunidad ay grupo ng mga taong naninirahan sa iisang lugar.",
+          "Nagtutulungan ang mga tao sa komunidad para sa ikabubuti ng lahat.",
+          "May mga katulong sa komunidad tulad ng pulis, guro, at doktor.",
+          "Ang bawat isa ay may papel na ginagampanan sa komunidad."
+        ],
+        quiz:[
+          {q:"Ano ang komunidad?", options:["Grupo ng taong naninirahan sa iisang lugar","Isang uri ng hayop","Isang laro"], correct:0},
+          {q:"Sino ang halimbawa ng katulong sa komunidad?", options:["Pulis","Kaaway","Halaman"], correct:0},
+          {q:"Bakit mahalaga ang pagtutulungan sa komunidad?", options:["Para sa ikabubuti ng lahat","Para magkagulo","Walang dahilan"], correct:0}
+        ]},
+      { title:"Barangay",
+        pages:[
+          "Ang barangay ay pinakamaliit na yunit ng pamahalaan sa Pilipinas.",
+          "Pinamumunuan ito ng punong barangay.",
+          "Tumutulong ang barangay sa mga pangangailangan ng mamamayan.",
+          "Ang bawat barangay ay bahagi ng isang mas malaking bayan o lungsod."
+        ],
+        quiz:[
+          {q:"Ano ang barangay?", options:["Pinakamaliit na yunit ng pamahalaan","Isang uri ng pagkain","Isang laro"], correct:0},
+          {q:"Sino ang namumuno sa barangay?", options:["Punong barangay","Pangulo","Guro"], correct:0},
+          {q:"Ano ang ginagawa ng barangay para sa mamamayan?", options:["Tumutulong sa kanilang pangangailangan","Wala itong ginagawa","Nagtatago lamang"], correct:0}
+        ]},
+      { title:"Pilipinas",
+        pages:[
+          "Ang Pilipinas ay isang bansa na binubuo ng maraming isla.",
+          "Ito ay matatagpuan sa Timog-Silangang Asya.",
+          "Ang kabisera ng Pilipinas ay Maynila.",
+          "Ang Pilipinas ay may mayamang kultura at kasaysayan."
+        ],
+        quiz:[
+          {q:"Ano ang binubuo ng Pilipinas?", options:["Maraming isla","Isang malaking isla lamang","Walang isla"], correct:0},
+          {q:"Saan matatagpuan ang Pilipinas?", options:["Timog-Silangang Asya","Europa","Hilagang Amerika"], correct:0},
+          {q:"Ano ang kabisera ng Pilipinas?", options:["Maynila","Cebu","Davao"], correct:0}
+        ]},
+      { title:"Mga Simbolo ng Pilipinas",
+        pages:[
+          "Ang Pambansang Watawat ng Pilipinas ay may kulay asul, pula, puti, at ginto.",
+          "Ang Lupang Hinirang ang pambansang awit ng Pilipinas.",
+          "Ang sampaguita ang pambansang bulaklak ng Pilipinas.",
+          "Ang mga simbolong ito ay nagpapakita ng pagmamahal natin sa bansa."
+        ],
+        quiz:[
+          {q:"Anong mga kulay ang nasa Watawat ng Pilipinas?", options:["Asul, pula, puti, ginto","Berde at dilaw","Itim at puti"], correct:0},
+          {q:"Ano ang pambansang awit ng Pilipinas?", options:["Lupang Hinirang","Bahay Kubo","Bayan Ko"], correct:0},
+          {q:"Ano ang pambansang bulaklak ng Pilipinas?", options:["Rosas","Sampaguita","Girasol"], correct:1}
+        ]},
+      { title:"Jose Rizal",
+        pages:[
+          "Si Jose Rizal ay ipinanganak sa Calamba, Laguna.",
+          "Siya ay manggagamot, manunulat, at pambansang bayani ng Pilipinas.",
+          "Isinulat niya ang Noli Me Tangere at El Filibusterismo.",
+          "Sa pamamagitan ng kanyang mga akda, hinikayat niya ang mga Pilipino na mahalin ang bansa."
+        ],
+        quiz:[
+          {q:"Saan ipinanganak si Jose Rizal?", options:["Calamba, Laguna","Maynila","Cebu"], correct:0},
+          {q:"Ano ang isinulat ni Rizal?", options:["Noli Me Tangere","Ibong Adarna","Bayan Ko"], correct:0},
+          {q:"Ano ang tawag kay Rizal?", options:["Pambansang bayani","Punong barangay","Guro lamang"], correct:0}
+        ]},
+      { title:"Andres Bonifacio",
+        pages:[
+          "Si Andres Bonifacio ay kilala bilang 'Ama ng Katipunan.'",
+          "Itinatag niya ang Katipunan upang labanan ang mga Kastila.",
+          "Naniniwala siya na kailangan ng armadong himagsikan upang makamit ang kalayaan.",
+          "Iginagalang siya bilang isa sa mga bayani ng Pilipinas."
+        ],
+        quiz:[
+          {q:"Ano ang tawag kay Andres Bonifacio?", options:["Ama ng Katipunan","Pangulo ng Pilipinas","Guro"], correct:0},
+          {q:"Ano ang itinatag ni Bonifacio?", options:["Katipunan","Paaralan","Ospital"], correct:0},
+          {q:"Ano ang layunin ng Katipunan?", options:["Labanan ang mga Kastila","Magtayo ng palengke","Maglaro"], correct:0}
+        ]},
+      { title:"Sinaunang Pilipino at Barter System",
+        pages:[
+          "Bago dumating ang mga Kastila, may sariling pamayanan na ang mga Pilipino.",
+          "Nagkalakalan sila gamit ang barter system, kung saan nagpapalitan ng paninda.",
+          "Halimbawa, ang isang mangingisda ay maaaring magpalit ng isda sa bigas ng isang magsasaka.",
+          "Ang barter system ay isang paraan ng pangangalakal bago pa naimbento ang pera."
+        ],
+        quiz:[
+          {q:"Ano ang barter system?", options:["Pagpapalitan ng paninda","Paggamit ng pera","Isang uri ng laro"], correct:0},
+          {q:"Sino ang nagpalitan sa halimbawa?", options:["Mangingisda at magsasaka","Guro at estudyante","Pulis at magnanakaw"], correct:0},
+          {q:"Kailan ginamit ang barter system?", options:["Bago naimbento ang pera","Ngayon lamang","Hindi ito totoo"], correct:0}
+        ]},
+      { title:"Kalayaan ng Pilipinas",
+        pages:[
+          "Noong Hunyo 12, 1898, idineklara ni Emilio Aguinaldo ang kalayaan ng Pilipinas.",
+          "Naganap ito sa Kawit, Cavite.",
+          "Bawat Hunyo 12, ipinagdiriwang natin ang Araw ng Kalayaan.",
+          "Ito ay pag-alala sa mga bayaning nagsikap para sa ating kasarinlan."
+        ],
+        quiz:[
+          {q:"Kailan idineklara ang kalayaan ng Pilipinas?", options:["Hunyo 12, 1898","Disyembre 30, 1896","Enero 1, 2000"], correct:0},
+          {q:"Sino ang nagdeklara ng kalayaan?", options:["Emilio Aguinaldo","Jose Rizal","Andres Bonifacio"], correct:0},
+          {q:"Saan ito naganap?", options:["Kawit, Cavite","Maynila","Cebu"], correct:0}
+        ]},
+      { title:"Kultura at Tradisyon",
+        pages:[
+          "Ang kultura ay ang paraan ng pamumuhay ng isang grupo ng tao.",
+          "Kasama sa kultura natin ang wika, pagkain, at mga kaugalian.",
+          "Ang mga pagdiriwang tulad ng pista ay bahagi ng ating tradisyon.",
+          "Mahalagang ipagmalaki at ipagpatuloy natin ang ating kultura."
+        ],
+        quiz:[
+          {q:"Ano ang kultura?", options:["Paraan ng pamumuhay ng isang grupo","Isang uri ng pagkain lamang","Isang laro"], correct:0},
+          {q:"Ano ang halimbawa ng tradisyon?", options:["Pista","Matematika","Agham"], correct:0},
+          {q:"Ano ang dapat nating gawin sa ating kultura?", options:["Ipagmalaki at ipagpatuloy","Kalimutan","Itago"], correct:0}
+        ]}
+    ]
+  },
+  gmrc: {
+    name:"GMRC", icon:"❤️", noun:"Aralin",
+    lessons:[
+      { title:"Paggalang",
+        pages:[
+          "Ang paggalang ay pagtrato sa iba nang mabuti at may pagpapahalaga.",
+          "Ginagalang natin ang ating mga magulang, guro, at kapwa bata.",
+          "Ang pagsasabi ng 'po' at 'opo' ay tanda ng paggalang.",
+          "Kapag gumagalang tayo sa iba, ginagalang din nila tayo."
+        ],
+        quiz:[
+          {q:"Ano ang paggalang?", options:["Pagtrato sa iba nang mabuti","Pagtakbo nang mabilis","Pagkain ng gulay"], correct:0},
+          {q:"Ano ang tanda ng paggalang sa Pilipino?", options:["Pagsasabi ng po at opo","Pagsigaw","Pagtakbo"], correct:0},
+          {q:"Ano ang mangyayari kapag gumagalang tayo sa iba?", options:["Ginagalang din tayo nila","Wala itong epekto","Nagagalit sila"], correct:0}
+        ]},
+      { title:"Katapatan",
+        pages:[
+          "Ang katapatan ay pagsasabi ng totoo at paggawa ng tama kahit walang nakatingin.",
+          "Kapag nagkamali tayo, mas mabuting aminin ito.",
+          "Ang taong tapat ay pinagkakatiwalaan ng iba.",
+          "Ang pagsisinungaling ay maaaring magdulot ng problema sa hinaharap."
+        ],
+        quiz:[
+          {q:"Ano ang katapatan?", options:["Pagsasabi ng totoo","Paglalaro buong araw","Pagtakbo nang mabilis"], correct:0},
+          {q:"Ano ang dapat gawin kapag nagkamali tayo?", options:["Aminin ito","Itago ito","Sisihin ang iba"], correct:0},
+          {q:"Sino ang pinagkakatiwalaan ng iba?", options:["Ang taong tapat","Ang taong sinungaling","Walang sinuman"], correct:0}
+        ]},
+      { title:"Pananagutan",
+        pages:[
+          "Ang pananagutan ay paggawa ng ating tungkulin nang tama at sa tamang oras.",
+          "Halimbawa, ang paggawa ng takdang-aralin ay isang pananagutan ng estudyante.",
+          "Kapag responsable tayo, mas pinagkakatiwalaan tayo ng iba.",
+          "Ang bawat isa ay may sariling pananagutan sa bahay at sa paaralan."
+        ],
+        quiz:[
+          {q:"Ano ang pananagutan?", options:["Paggawa ng tungkulin nang tama","Paglalaro lamang","Pagtulog buong araw"], correct:0},
+          {q:"Ano ang halimbawa ng pananagutan ng estudyante?", options:["Paggawa ng takdang-aralin","Panonood ng TV","Paglalaro ng laro"], correct:0},
+          {q:"Ano ang benepisyo ng pagiging responsable?", options:["Pinagkakatiwalaan tayo ng iba","Wala itong benepisyo","Nagagalit ang lahat"], correct:0}
+        ]},
+      { title:"Kabaitan",
+        pages:[
+          "Ang kabaitan ay pagtulong at pagmamalasakit sa iba.",
+          "Maaari tayong maging mabait sa pamamagitan ng simpleng ngiti o pagtulong.",
+          "Ang kabaitan ay nakakahawa — kapag mabait tayo, nahihikayat din ang iba na maging mabait.",
+          "Kahit maliit na gawa ng kabaitan ay malaking bagay para sa iba."
+        ],
+        quiz:[
+          {q:"Ano ang kabaitan?", options:["Pagtulong at pagmamalasakit sa iba","Pagtakbo nang mabilis","Panonood ng TV"], correct:0},
+          {q:"Paano tayo maaaring maging mabait?", options:["Sa pamamagitan ng ngiti o pagtulong","Sa pamamagitan ng pagtatago","Sa pamamagitan ng pagsigaw"], correct:0},
+          {q:"Ano ang epekto ng kabaitan sa iba?", options:["Nahihikayat din silang maging mabait","Wala itong epekto","Nagagalit sila"], correct:0}
+        ]},
+      { title:"Pagsunod",
+        pages:[
+          "Ang pagsunod ay paggawa ng sinasabi ng ating mga magulang at guro, lalo na kung ito ay para sa ating kabutihan.",
+          "Kapag sumusunod tayo sa mga tuntunin, mas ligtas tayo.",
+          "Ang pagsunod ay hindi nangangahulugang basta na lang sumusunod sa lahat, kundi sa mga bagay na tama at mabuti.",
+          "Ang pagsunod sa magulang ay tanda ng paggalang at pagmamahal."
+        ],
+        quiz:[
+          {q:"Ano ang pagsunod?", options:["Paggawa ng sinasabi ng magulang o guro","Pagtakbo palayo","Pagsigaw"], correct:0},
+          {q:"Bakit mahalaga ang pagsunod sa tuntunin?", options:["Para maging ligtas tayo","Para magkagulo","Walang dahilan"], correct:0},
+          {q:"Ano ang ipinapakita ng pagsunod sa magulang?", options:["Paggalang at pagmamahal","Takot lamang","Pagsuway"], correct:0}
+        ]},
+      { title:"Pasasalamat",
+        pages:[
+          "Ang pasasalamat ay pagpapahalaga sa mga bagay at taong nagbibigay sa atin ng kabutihan.",
+          "Sinasabi natin ang 'salamat' kapag may tumulong o nagbigay sa atin.",
+          "Ang pagiging mapagpasalamat ay nagpapasaya sa atin at sa iba.",
+          "Dapat tayong magpasalamat kahit sa maliliit na bagay."
+        ],
+        quiz:[
+          {q:"Ano ang pasasalamat?", options:["Pagpapahalaga sa kabutihang natanggap","Pagtakbo nang mabilis","Panonood ng TV"], correct:0},
+          {q:"Ano ang sinasabi natin kapag may tumulong sa atin?", options:["Salamat","Paalam","Pasensya"], correct:0},
+          {q:"Ano ang epekto ng pasasalamat?", options:["Nagpapasaya ito","Nakakapagod ito","Wala itong epekto"], correct:0}
+        ]},
+      { title:"Pagbibigay",
+        pages:[
+          "Ang pagbibigay ay pagbabahagi ng ating oras, gamit, o pagmamahal sa iba.",
+          "Hindi kailangang malaki ang ibinibigay — kahit munting tulong ay mahalaga na.",
+          "Ang taong mapagbigay ay hindi umaasang may ibabalik sa kanya.",
+          "Ang pagbibigay nang tapat ay nagdadala ng tunay na kaligayahan."
+        ],
+        quiz:[
+          {q:"Ano ang pagbibigay?", options:["Pagbabahagi ng oras, gamit, o pagmamahal","Pagtatago ng gamit","Pagsigaw sa iba"], correct:0},
+          {q:"Kailangan bang malaki ang ibinibigay?", options:["Hindi, kahit munti ay mahalaga","Oo, dapat malaki lamang","Hindi dapat magbigay"], correct:0},
+          {q:"Ano ang dulot ng tapat na pagbibigay?", options:["Tunay na kaligayahan","Kalungkutan","Galit"], correct:0}
+        ]},
+      { title:"Pagtitiyaga",
+        pages:[
+          "Ang pagtitiyaga ay ang kakayahang maghintay o magpatuloy kahit mahirap ang sitwasyon.",
+          "Kapag mahirap ang isang gawain, huwag agad sumuko.",
+          "Ang mga bagay na mahalaga ay kadalasang nangangailangan ng oras at tiyaga.",
+          "Ang taong matiyaga ay kayang harapin ang mga hamon nang mahinahon."
+        ],
+        quiz:[
+          {q:"Ano ang pagtitiyaga?", options:["Kakayahang magpatuloy kahit mahirap","Pagsuko agad","Pagtakbo palayo"], correct:0},
+          {q:"Ano ang dapat gawin kapag mahirap ang gawain?", options:["Huwag agad sumuko","Sumuko agad","Umiyak na lamang"], correct:0},
+          {q:"Paano hinaharap ng taong matiyaga ang mga hamon?", options:["Nang mahinahon","Nang may galit","Sa pamamagitan ng pagtakbo"], correct:0}
+        ]},
+      { title:"Pagtutulungan",
+        pages:[
+          "Ang pagtutulungan ay paggawa ng gawain nang magkasama para sa iisang layunin.",
+          "Sa paaralan, nagtutulungan ang mga estudyante sa mga proyekto.",
+          "Mas madali ang gawain kapag magkasama tayong nagtutulungan.",
+          "Ang mabuting koponan ay nagpapahalaga sa bawat miyembro nito."
+        ],
+        quiz:[
+          {q:"Ano ang pagtutulungan?", options:["Paggawa ng gawain nang magkasama","Paggawa nang mag-isa lamang","Pagtatalo sa isa't isa"], correct:0},
+          {q:"Saan natin ginagamit ang pagtutulungan?", options:["Sa mga proyekto sa paaralan","Sa pagtulog","Sa panonood ng TV"], correct:0},
+          {q:"Ano ang epekto ng pagtutulungan sa gawain?", options:["Nagiging mas madali ito","Nagiging mas mahirap ito","Wala itong epekto"], correct:0}
+        ]},
+      { title:"Magandang Asal",
+        pages:[
+          "Ang magandang asal ay pagpapakita ng paggalang sa iba sa ating pananalita at kilos.",
+          "Halimbawa ng magandang asal ay ang pagsasabi ng 'salamat' at 'pasensya na po.'",
+          "Ang magandang asal ay nagpapakita rin sa paraan ng ating pakikitungo sa iba.",
+          "Ang taong may magandang asal ay kinagigiliwan ng marami."
+        ],
+        quiz:[
+          {q:"Ano ang magandang asal?", options:["Pagpapakita ng paggalang sa pananalita at kilos","Pagsigaw sa iba","Pagtatago ng gamit"], correct:0},
+          {q:"Ano ang halimbawa ng magandang asal?", options:["Pagsasabi ng salamat","Pagsigaw","Pagtakbo palayo"], correct:0},
+          {q:"Ano ang nararamdaman ng iba sa taong may magandang asal?", options:["Kinagigiliwan siya","Kinatatakutan siya","Wala silang pakialam"], correct:0}
+        ]},
+      { title:"Kalinisan",
+        pages:[
+          "Ang kalinisan ay pag-aalaga sa ating katawan, damit, at kapaligiran upang maging malinis at malusog.",
+          "Ang paghuhugas ng kamay bago kumain ay isang halimbawa ng kalinisan.",
+          "Ang malinis na kapaligiran ay nakakatulong upang maiwasan ang sakit.",
+          "Dapat nating panatilihing malinis ang ating tahanan at paaralan."
+        ],
+        quiz:[
+          {q:"Ano ang kalinisan?", options:["Pag-aalaga upang maging malinis at malusog","Paglalaro sa putik","Pagsigaw sa iba"], correct:0},
+          {q:"Ano ang halimbawa ng kalinisan?", options:["Paghuhugas ng kamay","Pagtapon ng basura kahit saan","Hindi pagliligo"], correct:0},
+          {q:"Ano ang benepisyo ng malinis na kapaligiran?", options:["Naiiwasan ang sakit","Walang benepisyo","Nagdudulot ng sakit"], correct:0}
+        ]},
+      { title:"Pakikipagkaibigan",
+        pages:[
+          "Ang pakikipagkaibigan ay pagbuo ng malapit at magiliw na relasyon sa iba.",
+          "Ang tunay na kaibigan ay tumutulong at nagmamalasakit sa atin.",
+          "Dapat tayong maging tapat at mapagkakatiwalaan bilang kaibigan.",
+          "Ang pagkakaroon ng magandang kaibigan ay nagdadala ng kaligayahan sa buhay."
+        ],
+        quiz:[
+          {q:"Ano ang pakikipagkaibigan?", options:["Pagbuo ng malapit na relasyon sa iba","Pag-iwas sa lahat ng tao","Pagsigaw sa iba"], correct:0},
+          {q:"Ano ang ginagawa ng tunay na kaibigan?", options:["Tumutulong at nagmamalasakit","Nagtataksil","Nagsisinungaling"], correct:0},
+          {q:"Ano ang dulot ng magandang kaibigan?", options:["Kaligayahan sa buhay","Kalungkutan","Galit"], correct:0}
+        ]}
+    ]
+  }
+};
+
+const BUILDING_DEFS = [
+  {key:"math", subject:"math", name:"Math", emoji:"🏫", color:"#FFE1A8", always:true, type:"subject"},
+  {key:"english", subject:"english", name:"English", emoji:"📚", color:"#C9E4FF", always:true, type:"subject"},
+  {key:"playground", name:"Playground", emoji:"🛝", color:"#FFE0EC", always:true, type:"playground"},
+  {key:"filipino", subject:"filipino", name:"Filipino", emoji:"🇵🇭", cost:150, type:"subject"},
+  {key:"science", subject:"science", name:"Science", emoji:"🧪", cost:250, type:"subject"},
+  {key:"gmrc", subject:"gmrc", name:"GMRC", emoji:"❤️", cost:300, type:"subject"},
+  {key:"makabansa", subject:"makabansa", name:"Makabansa", emoji:"🏛", cost:350, type:"subject"},
+];
+
+
+const PLAYTIME_OPTIONS = [
+  { minutes:15, cost:50 },
+  { minutes:30, cost:90 },
+  { minutes:60, cost:150 },
+];
+
+const todayStr = () => new Date().toISOString().slice(0,10);
+
+/* ================= STATE ================= */
+
+function defaultState(){
+  const buildings = {};
+  const subjectsState = {};
+  BUILDING_DEFS.forEach(b => {
+    buildings[b.key] = { unlocked: !!b.always, level: b.always ? 2 : 0 };
+    if(b.type === "subject"){
+      subjectsState[b.subject] = { level:2, knowledge:0, lessonIndex:0, readToday:false, quizDoneToday:false };
+    }
+  });
+  return {
+    player:{ name:"Explorer", coins:250, gems:10, xp:40, level:2, streak:0,
+      lastPlayDate:"", dailyRewardClaimed:"", lessonsCompleted:0, quizzesFinished:0 },
+    subjects: subjectsState,
+    buildings,
+    playground:{ activeEndsAt:null, totalMinutesBought:0 },
+    missions:{ date:"", lessonDone:false, acedQuiz:false, visitedBuildings:[], bonusClaimed:false },
+    quizSession:null
+  };
+}
+
+let state = null;
+let view = "loading";
+let subview = {};
+let pendingDailyModal = false;
+let playgroundTickHandle = null;
+
+/* ================= PERSISTENCE ================= */
+
+async function loadState(){
+  try{
+    const raw = localStorage.getItem('tlt-game-state');
+    state = raw ? JSON.parse(raw) : defaultState();
+  }catch(e){
+    state = defaultState();
+  }
+  applyDailyLogic();
+  view = "town";
+  render();
+  saveState();
+}
+
+async function saveState(){
+  try{ localStorage.setItem('tlt-game-state', JSON.stringify(state)); }
+  catch(e){ console.error("save failed", e); }
+}
+
+function applyDailyLogic(){
+  const today = todayStr();
+  const last = state.player.lastPlayDate;
+  if(last !== today){
+    const y = new Date(); y.setDate(y.getDate()-1);
+    const yesterday = y.toISOString().slice(0,10);
+    if(last === yesterday){ state.player.streak += 1; }
+    else{ state.player.streak = 1; }
+    state.player.lastPlayDate = today;
+    Object.keys(state.subjects).forEach(key => {
+      const s = state.subjects[key];
+      s.readToday = false;
+      s.quizDoneToday = false;
+      const lessons = SUBJECTS[key].lessons;
+      s.lessonIndex = (state.player.streak - 1) % lessons.length;
+    });
+  }
+  if(state.missions.date !== today){
+    state.missions = { date: today, lessonDone:false, acedQuiz:false, visitedBuildings:[], bonusClaimed:false };
+  }
+  if(state.player.dailyRewardClaimed !== today){
+    pendingDailyModal = true;
+  }
+}
+
+/* ================= HELPERS ================= */
+
+function toast(msg){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  requestAnimationFrame(()=> t.classList.add('show'));
+  setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(), 300); }, 1800);
+}
+
+function addCoins(n){ state.player.coins += n; }
+function addXP(n){
+  state.player.xp += n;
+  while(state.player.xp >= state.player.level*50){
+    state.player.xp -= state.player.level*50;
+    state.player.level += 1;
+    toast(`⭐ Level up! You're now level ${state.player.level}`);
+  }
+}
+function markVisited(key){
+  if(!state.missions.visitedBuildings.includes(key)) state.missions.visitedBuildings.push(key);
+}
+function checkMissionBonus(){
+  const m = state.missions;
+  const allDone = m.lessonDone && m.acedQuiz && m.visitedBuildings.length >= 2;
+  if(allDone && !m.bonusClaimed){
+    m.bonusClaimed = true;
+    addCoins(250); addXP(75);
+    toast("🎉 Daily Missions complete! +250 Coins, +75 XP");
+  }
+}
+
+function go(v, sub){
+  view = v; subview = sub || {};
+  render(); saveState(); window.scrollTo(0,0);
+}
+
+/* ================= RENDER ================= */
+
+function render(){
+  const app = document.getElementById('app');
+  if(view === "loading"){ app.innerHTML = `<div style="padding:40px;text-align:center;font-weight:800;">Loading Tian Learning Town…</div>`; return; }
+
+  let html = topBarHTML();
+
+  if(view === "town") html += townHTML();
+  else if(view === "building") html += buildingHTML(subview.key);
+  else if(view === "read") html += readHTML();
+  else if(view === "quiz") html += quizHTML();
+  else if(view === "reward") html += rewardHTML();
+  else if(view === "upgrade") html += upgradeHTML();
+  else if(view === "missions") html += missionsHTML();
+  else if(view === "profile") html += profileHTML();
+
+  if(view !== "read" && view !== "quiz" && view !== "reward"){
+    html += bottomNavHTML();
+  }
+
+  app.innerHTML = html;
+
+  if(pendingDailyModal){
+    pendingDailyModal = false;
+    showDailyModal();
+  }
+
+  if(playgroundTickHandle){ clearInterval(playgroundTickHandle); playgroundTickHandle = null; }
+  if(view === "building" && subview.key === "playground"){
+    playgroundTickHandle = setInterval(tickPlayground, 1000);
+  }
+}
+
+function topBarHTML(){
+  return `
+  <div id="topbar">
+    <button class="avatar-btn" onclick="go('profile')">${state.player.name[0]}</button>
+    <div class="topbar-stats">
+      <div class="pill">🪙 ${state.player.coins}</div>
+      <div class="pill">💎 ${state.player.gems}</div>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" onclick="go('missions')" title="Missions">🎯</button>
+      <button class="icon-btn" onclick="go('town')" title="Town">🏘️</button>
+    </div>
+  </div>`;
+}
+
+function bottomNavHTML(){
+  const items = [
+    {v:"town", i:"🏘️", l:"Town"},
+    {v:"missions", i:"🎯", l:"Missions"},
+    {v:"profile", i:"👤", l:"Profile"},
+  ];
+  return `<div id="bottomnav">${items.map(it => `
+    <button class="navbtn ${view===it.v?'active':''}" onclick="go('${it.v}')">
+      <span class="ni">${it.i}</span>${it.l}
+    </button>`).join('')}</div>`;
+}
+
+function townHTML(){
+  const unlockedCount = BUILDING_DEFS.filter(b => state.buildings[b.key].unlocked).length;
+  const flowerCount = Math.min(unlockedCount, 7);
+  return `
+  <div id="town-scene">
+    <div class="clouds"><span class="cloud" style="left:10%;">☁️</span><span class="cloud" style="left:60%;animation-delay:-10s;">☁️</span></div>
+    <div class="greeting">
+      <p style="margin:0 0 2px;font-weight:800;letter-spacing:0.5px;opacity:0.85;font-size:12px;text-transform:uppercase;">Tian Learning Town</p>
+      <h2>Hi, ${state.player.name}! 🌤️</h2>
+      <p>Level ${state.player.level} · 🔥 ${state.player.streak}-day streak</p>
+    </div>
+  </div>
+  <div class="plots">
+    ${BUILDING_DEFS.map(b => plotHTML(b)).join('')}
+  </div>
+  <div class="flowers">${"🌸🌺🌼".repeat(3).slice(0, flowerCount) || "🌱"}</div>
+  `;
+}
+
+function plotHTML(b){
+  const st = state.buildings[b.key];
+  if(!st.unlocked){
+    return `
+    <button class="plot locked" onclick="tryUnlock('${b.key}')">
+      <span class="emoji">${b.emoji}</span>
+      <span class="name">🔒 ${b.name}</span>
+      <span class="cost-tag">🪙 ${b.cost}</span>
+    </button>`;
+  }
+  let badge = st.level ? `<span class="lvl-badge">Lv ${st.level}</span>` : '';
+  if(b.type === "playground"){
+    const remaining = playgroundRemainingSeconds();
+    if(remaining > 0){ badge = `<span class="timer-badge">⏱ ${formatClock(remaining)}</span>`; }
+  }
+  return `
+  <button class="plot" style="background:${b.color || '#DFF1CE'}" onclick="markVisited('${b.key}'); go('building',{key:'${b.key}'})">
+    ${badge}
+    <span class="emoji">${b.emoji}</span>
+    <span class="name">${b.name}</span>
+  </button>`;
+}
+
+function tryUnlock(key){
+  const def = BUILDING_DEFS.find(b=>b.key===key);
+  if(state.player.coins >= def.cost){
+    if(confirm(`Unlock ${def.name} for 🪙${def.cost}?`)){
+      state.player.coins -= def.cost;
+      state.buildings[key] = { unlocked:true, level:1 };
+      toast(`${def.emoji} ${def.name} built!`);
+      markVisited(key);
+      go('town');
+    }
+  } else {
+    toast(`Need 🪙${def.cost - state.player.coins} more coins to unlock ${def.name}`);
+  }
+}
+
+function buildingHTML(key){
+  const def = BUILDING_DEFS.find(b=>b.key===key);
+  if(def.type === "playground") return playgroundHTML();
+  return subjectBuildingHTML(def);
+}
+
+function subjectBuildingHTML(def){
+  const subj = SUBJECTS[def.subject];
+  const s = state.subjects[def.subject];
+  const lesson = subj.lessons[s.lessonIndex];
+  const readDone = s.readToday;
+  const quizDone = s.quizDoneToday;
+  return `
+  <div class="screen">
+    <div class="screen-header">
+      <button class="back-btn" onclick="go('town')">←</button>
+      <h2 style="margin:0;">${def.emoji} ${def.name}</h2>
+    </div>
+    <div class="card sticker">
+      <div class="tag-row"><span class="tag">Level ${s.level}</span><span class="tag">🧠 ${s.knowledge} Knowledge</span></div>
+      <hr class="divider">
+      <div class="label" style="font-weight:800;color:var(--ink-soft);font-size:13px;">TODAY'S ${subj.noun.toUpperCase()}</div>
+      <h3 style="margin:4px 0 8px;">${lesson.title}</h3>
+      <div class="reward-line">
+        <div class="reward-chip">🪙 up to ${lesson.quiz.length*20}</div>
+        <div class="reward-chip">⭐ up to ${lesson.quiz.length*5} XP</div>
+      </div>
+      <hr class="divider">
+      <button class="btn" ${readDone && quizDone ? 'disabled' : ''} onclick="startLesson('${def.subject}')">
+        ${readDone ? (quizDone ? '✅ Completed Today' : '🧠 Take the Quiz') : `📖 Start ${subj.noun}`}
+      </button>
+      <div style="height:10px;"></div>
+      <button class="btn secondary" onclick="go('upgrade',{subject:'${def.subject}'})">🏗 Upgrade ${def.name}</button>
+    </div>
+  </div>`;
+}
+
+function readHTML(){
+  // subview.subject set when navigating from a subject building; fall back to last visited
+  const subjectKey = subview.subject || lastSubjectKey;
+  lastSubjectKey = subjectKey;
+  const subj = SUBJECTS[subjectKey];
+  const s = state.subjects[subjectKey];
+  const lesson = subj.lessons[s.lessonIndex];
+  const pi = subview.page || 0;
+  return `
+  <div class="screen">
+    <div class="screen-header">
+      <button class="back-btn" onclick="go('building',{key:'${buildingKeyForSubject(subjectKey)}'})">←</button>
+      <h2 style="margin:0;">${lesson.title}</h2>
+    </div>
+    <div class="card sticker book-page">
+      <p>${lesson.pages[pi]}</p>
+    </div>
+    <div class="page-dots">
+      ${lesson.pages.map((_,i)=>`<span class="dot ${i===pi?'active':''}"></span>`).join('')}
+    </div>
+    <div class="nav-row">
+      <button class="btn secondary" style="width:auto;flex:1;" ${pi===0?'disabled':''} onclick="go('read',{subject:'${subjectKey}',page:${pi-1}})">◀ Previous</button>
+      ${pi < lesson.pages.length-1
+        ? `<button class="btn" style="width:auto;flex:1;" onclick="go('read',{subject:'${subjectKey}',page:${pi+1}})">Next ▶</button>`
+        : `<button class="btn" style="width:auto;flex:1;" onclick="finishReading('${subjectKey}')">Start Quiz 🧠</button>`}
+    </div>
+  </div>`;
+}
+
+let lastSubjectKey = "english";
+
+function buildingKeyForSubject(subjectKey){
+  return BUILDING_DEFS.find(b => b.subject === subjectKey).key;
+}
+
+function startLesson(subjectKey){
+  const s = state.subjects[subjectKey];
+  if(!s.readToday){
+    go('read',{subject:subjectKey, page:0});
+  } else if(!s.quizDoneToday){
+    if(!state.quizSession || state.quizSession.subject !== subjectKey){
+      state.quizSession = { subject:subjectKey, qIndex:0, selected:null, submitted:false, score:0 };
+    }
+    go('quiz');
+  }
+}
+
+function finishReading(subjectKey){
+  const s = state.subjects[subjectKey];
+  s.readToday = true;
+  state.player.lessonsCompleted += 1;
+  s.knowledge += 10;
+  state.missions.lessonDone = true;
+  state.quizSession = { subject: subjectKey, qIndex:0, selected:null, submitted:false, score:0 };
+  checkMissionBonus();
+  go('quiz');
+}
+
+function quizHTML(){
+  const qs = state.quizSession;
+  const subj = SUBJECTS[qs.subject];
+  const s = state.subjects[qs.subject];
+  const lesson = subj.lessons[s.lessonIndex];
+  const q = lesson.quiz[qs.qIndex];
+  const total = lesson.quiz.length;
+  let feedback = '';
+  if(qs.submitted){
+    if(qs.selected === q.correct){
+      feedback = `<div class="feedback good">🎉 Correct! +20 Coins · +5 XP</div>`;
+    } else {
+      feedback = `<div class="feedback bad">Not quite — the answer was "${q.options[q.correct]}"</div>`;
+    }
+  }
+  return `
+  <div class="screen">
+    <div class="screen-header">
+      <button class="back-btn" onclick="go('building',{key:'${buildingKeyForSubject(qs.subject)}'})">←</button>
+      <div class="qcount">Question ${qs.qIndex+1} / ${total}</div>
+    </div>
+    <div class="card sticker">
+      <div class="qtext">${q.q}</div>
+      ${q.options.map((opt,i)=>{
+        let cls = 'option';
+        if(qs.submitted){
+          if(i === q.correct) cls += ' correct';
+          else if(i === qs.selected) cls += ' wrong';
+        } else if(i === qs.selected) cls += ' selected';
+        return `<button class="${cls}" ${qs.submitted?'disabled':''} onclick="selectOption(${i})">
+          <span class="bullet"></span>${opt}
+        </button>`;
+      }).join('')}
+      ${feedback}
+      ${!qs.submitted
+        ? `<button class="btn" ${qs.selected===null?'disabled':''} onclick="submitAnswer()">Submit</button>`
+        : (qs.qIndex < total-1
+            ? `<button class="btn secondary" onclick="nextQuestion()">Next Question ▶</button>`
+            : `<button class="btn gold" onclick="finishQuiz()">See Results 🏆</button>`)
+      }
+    </div>
+  </div>`;
+}
+
+function selectOption(i){ if(state.quizSession.submitted) return; state.quizSession.selected = i; render(); }
+function submitAnswer(){
+  const qs = state.quizSession;
+  const subj = SUBJECTS[qs.subject];
+  const s = state.subjects[qs.subject];
+  const lesson = subj.lessons[s.lessonIndex];
+  const q = lesson.quiz[qs.qIndex];
+  qs.submitted = true;
+  if(qs.selected === q.correct){
+    qs.score += 1;
+    addCoins(20); addXP(5);
+  }
+  saveState();
+  render();
+}
+function nextQuestion(){
+  const qs = state.quizSession;
+  qs.qIndex += 1; qs.selected = null; qs.submitted = false;
+  render();
+}
+function finishQuiz(){
+  const qs = state.quizSession;
+  const s = state.subjects[qs.subject];
+  const subj = SUBJECTS[qs.subject];
+  const lesson = subj.lessons[s.lessonIndex];
+  s.quizDoneToday = true;
+  state.player.quizzesFinished += 1;
+  if(qs.score >= Math.ceil(lesson.quiz.length*0.8)) state.missions.acedQuiz = true;
+  checkMissionBonus();
+  go('reward', { subject: qs.subject, score: qs.score, total: lesson.quiz.length });
+}
+
+function rewardHTML(){
+  const {score, total, subject} = subview;
+  const coins = score * 20;
+  const xp = score * 5;
+  return `
+  <div class="screen reward-screen">
+    <div class="reward-burst">${score===total ? '🏆' : score>=total/2 ? '🎉' : '🌱'}</div>
+    <div class="reward-big">You scored ${score} / ${total}!</div>
+    <p style="color:var(--ink-soft);font-weight:700;">${score===total ? "Perfect! You really know this one." : score>=total/2 ? "Nice work — keep it up!" : "Good try — reviewing again might help next time."}</p>
+    <div class="reward-grid">
+      <div class="reward-box">🪙<span class="n">${coins}</span>Coins</div>
+      <div class="reward-box">⭐<span class="n">${xp}</span>XP</div>
+    </div>
+    <button class="btn" onclick="go('building',{key:'${buildingKeyForSubject(subject)}'})">Back to ${SUBJECTS[subject].name}</button>
+  </div>`;
+}
+
+function upgradeHTML(){
+  const subjectKey = subview.subject;
+  const def = BUILDING_DEFS.find(b=>b.subject===subjectKey);
+  const s = state.subjects[subjectKey];
+  const lvl = s.level;
+  const cost = lvl * 150;
+  const next = lvl+1;
+  return `
+  <div class="screen">
+    <div class="screen-header">
+      <button class="back-btn" onclick="go('building',{key:'${def.key}'})">←</button>
+      <h2 style="margin:0;">${def.name}</h2>
+    </div>
+    <div class="card sticker" style="text-align:center;">
+      <div class="level-badge-row">
+        <div class="level-circle" style="background:var(--sky-deep);">${lvl}</div>
+        <span class="arrow">→</span>
+        <div class="level-circle" style="background:var(--ember);">${next}</div>
+      </div>
+      <p style="color:var(--ink-soft);font-weight:700;margin-top:0;">Current Level → Next Level</p>
+      <hr class="divider">
+      <div style="text-align:left;">
+        <div style="font-weight:800;color:var(--ink-soft);font-size:13px;">BENEFITS</div>
+        <ul class="benefit-list">
+          <li>📖 New lessons unlocked</li>
+          <li>🧠 Harder quizzes</li>
+          <li>⭐ +10% XP bonus on quizzes</li>
+        </ul>
+      </div>
+      <hr class="divider">
+      <div class="stat-row"><span class="label">Upgrade Cost</span><span class="value">🪙 ${cost}</span></div>
+      <button class="btn gold" ${state.player.coins < cost ? 'disabled':''} onclick="doUpgrade('${subjectKey}',${cost})">
+        ${state.player.coins < cost ? `Need 🪙${cost-state.player.coins} more` : 'Upgrade'}
+      </button>
+    </div>
+  </div>`;
+}
+function doUpgrade(subjectKey, cost){
+  state.player.coins -= cost;
+  state.subjects[subjectKey].level += 1;
+  const def = BUILDING_DEFS.find(b=>b.subject===subjectKey);
+  toast(`${def.emoji} ${def.name} upgraded to Level ${state.subjects[subjectKey].level}!`);
+  go('building',{key:def.key});
+}
+
+/* ---------- Playground ---------- */
+
+function playgroundRemainingSeconds(){
+  if(!state.playground.activeEndsAt) return 0;
+  const remaining = Math.round((state.playground.activeEndsAt - Date.now())/1000);
+  return remaining > 0 ? remaining : 0;
+}
+function formatClock(totalSeconds){
+  const m = Math.floor(totalSeconds/60);
+  const s = totalSeconds%60;
+  return `${m}:${s.toString().padStart(2,'0')}`;
+}
+function tickPlayground(){
+  if(view==='building' && subview.key==='playground'){
+    const remaining = playgroundRemainingSeconds();
+    if(remaining <= 0 && state.playground.activeEndsAt){
+      state.playground.activeEndsAt = null;
+      saveState();
+      toast("⏰ Playtime's up! Time to earn some more.");
+    }
+    render();
+  }
+}
+function playgroundHTML(){
+  const remaining = playgroundRemainingSeconds();
+  if(remaining > 0){
+    return `
+    <div class="screen">
+      <div class="screen-header">
+        <button class="back-btn" onclick="go('town')">←</button>
+        <h2 style="margin:0;">🛝 Playground</h2>
+      </div>
+      <div class="card sticker active-timer">
+        <div style="font-size:44px;">🎮</div>
+        <div style="font-weight:800;color:var(--ink-soft);margin:6px 0;">Playtime in progress</div>
+        <div class="clock">${formatClock(remaining)}</div>
+        <p style="color:var(--ink-soft);font-weight:700;">Enjoy! This is your earned break time.</p>
+      </div>
+      <div class="card sticker">
+        <div style="font-weight:800;color:var(--ink-soft);font-size:13px;margin-bottom:10px;">ADD MORE TIME</div>
+        ${PLAYTIME_OPTIONS.map(o => `
+          <div class="time-card">
+            <div class="tc-left">
+              <span class="tc-emoji">⏱️</span>
+              <div><div class="tc-title">${o.minutes} minutes</div><div class="tc-sub">🪙 ${o.cost} coins</div></div>
+            </div>
+            <button class="btn grass buy-btn" ${state.player.coins < o.cost ? 'disabled':''} onclick="buyPlaytime(${o.minutes},${o.cost})">Buy</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+  }
+  return `
+  <div class="screen">
+    <div class="screen-header">
+      <button class="back-btn" onclick="go('town')">←</button>
+      <h2 style="margin:0;">🛝 Playground</h2>
+    </div>
+    <div class="card sticker" style="text-align:center;">
+      <div style="font-size:44px;">🛝</div>
+      <h3 style="margin:6px 0;">Spend coins on playtime!</h3>
+      <p style="color:var(--ink-soft);font-weight:700;">You've earned 🪙 ${state.player.coins} from lessons and quizzes. Trade some in for guilt-free playtime.</p>
+    </div>
+    <div class="card sticker">
+      ${PLAYTIME_OPTIONS.map(o => `
+        <div class="time-card">
+          <div class="tc-left">
+            <span class="tc-emoji">⏱️</span>
+            <div><div class="tc-title">${o.minutes} minutes</div><div class="tc-sub">🪙 ${o.cost} coins</div></div>
+          </div>
+          <button class="btn grass buy-btn" ${state.player.coins < o.cost ? 'disabled':''} onclick="buyPlaytime(${o.minutes},${o.cost})">Buy</button>
+        </div>
+      `).join('')}
+      <div class="stat-row" style="margin-top:6px;"><span class="label">Total minutes bought</span><span class="value">${state.playground.totalMinutesBought}</span></div>
+    </div>
+  </div>`;
+}
+function buyPlaytime(minutes, cost){
+  if(state.player.coins < cost) return;
+  state.player.coins -= cost;
+  const now = Date.now();
+  const base = (state.playground.activeEndsAt && state.playground.activeEndsAt > now) ? state.playground.activeEndsAt : now;
+  state.playground.activeEndsAt = base + minutes*60*1000;
+  state.playground.totalMinutesBought += minutes;
+  toast(`🎮 +${minutes} minutes of playtime!`);
+  go('building',{key:'playground'});
+}
+
+/* ---------- Missions ---------- */
+
+function missionsHTML(){
+  const m = state.missions;
+  const rows = [
+    {done:m.lessonDone, emoji:"📖", text:"Complete Today's Lesson"},
+    {done:m.acedQuiz, emoji:"🧠", text:"Ace a Quiz (80%+)"},
+    {done:m.visitedBuildings.length>=2, emoji:"🏘️", text:"Visit 2 buildings in town"},
+  ];
+  return `
+  <div class="screen">
+    <div class="screen-header"><h2 style="margin:0;">🎯 Today's Missions</h2></div>
+    ${rows.map(r=>`
+      <div class="mission ${r.done?'done':''}">
+        <span class="m-emoji">${r.emoji}</span>
+        <span class="m-text">${r.text}</span>
+        <span class="m-check">${r.done?'✅':'⬜'}</span>
+      </div>`).join('')}
+    <div class="card sticker" style="text-align:center;margin-top:16px;">
+      <div style="font-weight:800;color:var(--ink-soft);font-size:13px;">COMPLETE ALL FOR BONUS</div>
+      <div class="reward-line" style="justify-content:center;">
+        <div class="reward-chip">🪙 250</div>
+        <div class="reward-chip">⭐ 75 XP</div>
+      </div>
+      ${m.bonusClaimed ? `<p style="font-weight:800;color:var(--grass-deep);margin-bottom:0;">Bonus claimed today! 🎉</p>` : ''}
+    </div>
+  </div>`;
+}
+
+/* ---------- Profile ---------- */
+
+function profileHTML(){
+  const p = state.player;
+  const unlockedCount = BUILDING_DEFS.filter(b=>state.buildings[b.key].unlocked).length;
+  return `
+  <div class="screen">
+    <div class="profile-head">
+      <div class="profile-avatar">${p.name[0]}</div>
+      <div>
+        <h2 style="margin:0;">${p.name}</h2>
+        <p style="margin:2px 0;font-weight:700;color:var(--ink-soft);">Level ${p.level} · 🔥 ${p.streak}-day streak</p>
+      </div>
+    </div>
+    <div class="card sticker" style="margin-bottom:16px;">
+      <div style="font-weight:800;color:var(--ink-soft);font-size:13px;margin-bottom:8px;">YOUR NAME</div>
+      <div style="display:flex;gap:10px;">
+        <input id="nameInput" value="${p.name}" maxlength="16"
+          style="flex:1;font-family:'Nunito',sans-serif;font-weight:800;font-size:16px;padding:12px 14px;border-radius:14px;border:3px solid var(--paper-edge);color:var(--ink);">
+        <button class="btn" style="width:auto;padding:12px 18px;" onclick="saveName()">Save</button>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-box"><span class="n">🪙 ${p.coins}</span><span class="l">Coins</span></div>
+      <div class="stat-box"><span class="n">💎 ${p.gems}</span><span class="l">Gems</span></div>
+      <div class="stat-box"><span class="n">📖 ${p.lessonsCompleted}</span><span class="l">Lessons Completed</span></div>
+      <div class="stat-box"><span class="n">🧠 ${p.quizzesFinished}</span><span class="l">Quizzes Finished</span></div>
+      <div class="stat-box"><span class="n">🎮 ${state.playground.totalMinutesBought}</span><span class="l">Playtime Minutes Earned</span></div>
+      <div class="stat-box"><span class="n">🏘️ ${unlockedCount} / ${BUILDING_DEFS.length}</span><span class="l">Buildings Unlocked</span></div>
+    </div>
+  </div>`;
+}
+
+function saveName(){
+  const input = document.getElementById('nameInput');
+  const val = input.value.trim();
+  if(val.length === 0){ toast("Name can't be empty"); return; }
+  state.player.name = val;
+  saveState();
+  toast(`Saved! Hi, ${val} 👋`);
+  render();
+}
+
+/* ---------- Daily reward ---------- */
+
+function showDailyModal(){
+  const streak = state.player.streak;
+  const reward = 50 + Math.min(streak,7)*10;
+  const div = document.createElement('div');
+  div.className = 'modal-back';
+  div.innerHTML = `
+    <div class="modal-card sticker">
+      <h2 style="margin:0;">Welcome Back!</h2>
+      <p style="font-weight:700;color:var(--ink-soft);">You earned</p>
+      <div class="reward-big">🪙 ${reward} Coins</div>
+      <div class="streak-stars">${"⭐".repeat(Math.min(streak,7))}</div>
+      <p style="font-weight:800;">Daily Streak — Day ${streak}</p>
+      <button class="btn" id="claimBtn">Claim</button>
+    </div>`;
+  document.body.appendChild(div);
+  div.querySelector('#claimBtn').onclick = () => {
+    addCoins(reward);
+    state.player.dailyRewardClaimed = todayStr();
+    saveState();
+    div.remove();
+    render();
+  };
+}
+
+/* ================= INIT ================= */
+loadState();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
